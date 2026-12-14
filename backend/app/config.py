@@ -5,12 +5,26 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def normalize_database_url(value):
+    if not value:
+        return value
+    return (
+        value.replace("\\\\n", "")
+        .replace("\\n", "")
+        .replace("\\\\r", "")
+        .replace("\\r", "")
+        .replace("\r", "")
+        .replace("\n", "")
+        .strip()
+    )
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "development-only-secret")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "development-only-jwt")
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=8)
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", "sqlite:///veterinary_healthcare.db"
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(
+        os.getenv("DATABASE_URL", "sqlite:///veterinary_healthcare.db")
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
@@ -35,8 +49,8 @@ class ProductionConfig(Config):
     TESTING = False
     SECRET_KEY = os.getenv("SECRET_KEY")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", "sqlite:///veterinary_healthcare.db"
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(
+        os.getenv("DATABASE_URL", "sqlite:///veterinary_healthcare.db")
     )
     FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5000")
 
